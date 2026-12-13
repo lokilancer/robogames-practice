@@ -22,10 +22,12 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
+
       - run: pip install -r requirements.txt
 
       - name: Run the simulation and record the terminal
@@ -41,6 +43,8 @@ jobs:
 
       - name: Make the video and collect the site files
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
           ffmpeg -loglevel error -y -i run.gif -movflags faststart -pix_fmt yuv420p \
             -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" out/run.mp4
           cp run.gif run_result.png out/
