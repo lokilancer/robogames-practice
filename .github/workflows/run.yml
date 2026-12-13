@@ -1,0 +1,42 @@
+name: Run simulation
+
+on:
+  workflow_dispatch:        # lets you press "Run workflow" in the Actions tab
+  push:
+    branches: [main]
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install libraries
+        run: pip install -r requirements.txt
+
+      - name: Test 20 random worlds
+        run: python robogames_practice.py --runs 20 | tee results.txt
+
+      - name: Run one world and save a plot + animation
+        run: python robogames_practice.py --seed 8 --gif
+
+      - name: Show summary on the run page
+        run: |
+          echo '### Results' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          tail -n 8 results.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload plot, animation and results
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulation-output
+          path: |
+            run_result.png
+            run.gif
+            results.txt
