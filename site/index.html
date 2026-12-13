@@ -4,90 +4,185 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RoboGames practice lab</title>
-<meta name="description" content="Upload a robot controller, see the terminal output and watch the simulation video.">
+<meta name="description" content="Write a Python robot controller, run it in the browser and watch the robot drive.">
 <style>
-:root{--bg:#0f1115;--card:#181b22;--ink:#e8eaf0;--mute:#9aa3b2;--acc:#ffd400;--ok:#3ddc84;--line:#2a2f3a}
+:root{--bg:#0f1115;--card:#181b22;--ink:#e8eaf0;--mute:#9aa3b2;--acc:#ffd400;--ok:#3ddc84;--bad:#ff6b6b;--line:#2a2f3a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Segoe UI,sans-serif}
-header,main,footer{max-width:900px;margin:0 auto;padding:20px}
-h1{margin:0;font-size:1.6rem}h1 span{color:var(--acc)}
-h2{margin:0 0 12px;font-size:1.1rem}h2 b{color:var(--acc);margin-right:8px}
-.badge{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mute)}
-.badge.ok{color:var(--ok);border-color:var(--ok)}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-nav a,.btn{padding:8px 14px;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;cursor:pointer;font:inherit}
-.btn.main{background:var(--acc);color:#111;border-color:var(--acc);font-weight:600}
-section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
-#drop{border:2px dashed var(--line);border-radius:10px;padding:24px;text-align:center;color:var(--mute)}
-#drop.over{border-color:var(--acc);color:var(--ink)}
-pre{margin:12px 0 0;padding:12px;background:#08090c;color:#cfe8cf;border-radius:8px;overflow:auto;max-height:340px;font:13px/1.45 Consolas,monospace}
-video,img{width:100%;max-width:560px;display:block;margin:0 auto;border-radius:8px;background:#000}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-small,.note{color:var(--mute)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,Segoe UI,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:1.15rem;margin-right:auto}h1 span{color:var(--acc)}
+button,input,a.b{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;text-decoration:none;cursor:pointer}
+button.go{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}
+button:disabled{opacity:.5;cursor:wait}
+input{width:70px;cursor:text}
+#status{color:var(--mute);font-size:.85rem}
+main{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;height:calc(100vh - 62px);min-height:560px}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.pane h2{margin:0;padding:8px 12px;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line)}
+.right{display:grid;grid-template-rows:auto 1fr;gap:12px;min-height:0}
+textarea{flex:1;width:100%;background:#08090c;color:#e6e6e6;border:0;padding:12px;font:13px/1.5 Consolas,monospace;resize:none;outline:0;tab-size:4;white-space:pre}
+canvas{width:100%;max-width:380px;aspect-ratio:1;margin:10px auto;display:block;background:#f2f2f2;border-radius:6px}
+pre{margin:0;flex:1;padding:10px 12px;background:#08090c;color:#cfe8cf;overflow:auto;font:13px/1.45 Consolas,monospace;white-space:pre-wrap}
+.err{color:var(--bad)}.good{color:var(--ok)}
+footer{padding:0 14px 12px;color:var(--mute);font-size:.8rem}
+footer a{color:var(--acc)}
+@media(max-width:800px){main{grid-template-columns:1fr;height:auto}textarea{min-height:360px}pre{min-height:180px}}
 </style>
 </head>
 <body>
 <header>
   <h1>Robo<span>Games</span> practice lab</h1>
-  <div id="badge" class="badge">Waiting for the first run…</div>
-  <nav><a href="#upload">1 · Upload code</a><a href="#terminal">2 · Terminal</a><a href="#demo">3 · Demo video</a></nav>
+  <label>Seed <input id="seed" type="number" value="8" min="0"></label>
+  <button class="go" id="run" disabled>▶ Run</button>
+  <button id="many" disabled>Test 20 worlds</button>
+  <button id="reset">Reset code</button>
+  <a class="b" href="https://github.com/lokilancer/robogames-practice/edit/main/robogames_practice.py" target="_blank" rel="noopener">Edit on GitHub</a>
+  <span id="status">Loading Python (about 10 MB, first visit only)…</span>
 </header>
 <main>
-  <section id="upload">
-    <h2><b>1</b>Upload your code</h2>
-    <div id="drop">Drop your <code>.py</code> file here, or <label class="btn" style="display:inline-block">choose a file<input id="file" type="file" accept=".py" hidden></label></div>
-    <pre id="code" hidden></pre>
-    <div class="row">
-      <a class="btn main" href="https://github.com/lokilancer/robogames-practice/upload/main" target="_blank" rel="noopener">Upload to GitHub</a>
-      <a class="btn" href="https://github.com/lokilancer/robogames-practice/edit/main/robogames_practice.py" target="_blank" rel="noopener">Edit the controller on GitHub</a>
-    </div>
-    <p class="note">This page can’t run Python itself. Committing a file on GitHub starts a run (about 40 seconds), then reload this page to see the new terminal output and video. Upload it with the name <code>robogames_practice.py</code>.</p>
-  </section>
-
-  <section id="terminal">
-    <h2><b>2</b>Terminal</h2>
-    <pre id="log">Loading the latest run…</pre>
-    <div class="row"><button class="btn" id="reload">Reload output</button></div>
-  </section>
-
-  <section id="demo">
-    <h2><b>3</b>Demo video</h2>
-    <video id="vid" src="run.mp4" controls autoplay loop muted playsinline>
-      <img src="run.gif" alt="Robot driving to the target">
-    </video>
-    <p class="note">Top-down view: red boxes are obstacles, the green disc is the target and the blue line is the robot’s path.</p>
-    <img src="run_result.png" alt="Path plot of the run" style="max-width:360px;margin-top:8px">
-  </section>
+  <div class="pane"><h2>1 · Code (Python)</h2><textarea id="code" spellcheck="false"></textarea></div>
+  <div class="right">
+    <div class="pane"><h2>3 · Demo</h2><canvas id="cv" width="380" height="380"></canvas></div>
+    <div class="pane"><h2>2 · Terminal</h2><pre id="term">Press Run to start.</pre></div>
+  </div>
 </main>
-<footer><small>Practice only. This is not the official RoboGames task.</small></footer>
+<footer>Browser version: a simplified copy of the practice world, not MuJoCo and not the official task. The real MuJoCo run from GitHub: <a href="log.txt">log</a> · <a href="run.mp4">video</a> · <a href="run_result.png">path plot</a>.</footer>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 <script>
+const PRE = `
+import math, random, json
+ARENA=3.0; START=(-2.5,-2.5); TARGET=(2.3,2.3); TARGET_RADIUS=0.35
+N_BOXES=8; MAX_TIME=60.0; MAX_SPEED=0.6
+SENSOR_ANGLES_DEG=[-75,-45,-20,0,20,45,75]; SENSOR_RANGE=1.5
+WALLS=[(-3.05,-3.05,3.05,-3.0),(-3.05,3.0,3.05,3.05),(-3.05,-3.05,-3.0,3.05),(3.0,-3.05,3.05,3.05)]
+def make_boxes(seed):
+    rng=random.Random(seed); b=[]
+    while len(b)<N_BOXES:
+        p=(rng.uniform(-ARENA+.6,ARENA-.6),rng.uniform(-ARENA+.6,ARENA-.6))
+        if math.dist(p,START)<1 or math.dist(p,TARGET)<1: continue
+        if any(math.dist(p,q)<.9 for q in b): continue
+        b.append(p)
+    return b
+def hit(ox,oy,dx,dy,r):
+    t0,t1=0.0,1e9
+    for o,d,lo,hi in ((ox,dx,r[0],r[2]),(oy,dy,r[1],r[3])):
+        if abs(d)<1e-9:
+            if o<lo or o>hi: return None
+        else:
+            a,b=(lo-o)/d,(hi-o)/d
+            if a>b: a,b=b,a
+            t0=max(t0,a); t1=min(t1,b)
+            if t0>t1: return None
+    return t0
+def touches(cx,cy,r):
+    qx=min(max(cx,r[0]),r[2]); qy=min(max(cy,r[1]),r[3])
+    return (cx-qx)**2+(cy-qy)**2<0.13**2
+def run_one(seed):
+    boxes=make_boxes(seed)
+    rects=[(bx-.25,by-.25,bx+.25,by+.25) for bx,by in boxes]+WALLS
+    angs=[math.radians(a) for a in SENSOR_ANGLES_DEG]
+    x,y=START; yaw=0.0; t=0.0; dt=0.01; col=0; touching=False; reached=False; path=[]; n=0
+    while t<MAX_TIME:
+        ox=x+.12*math.cos(yaw); oy=y+.12*math.sin(yaw); dists=[]
+        for a in angs:
+            dx,dy=math.cos(yaw+a),math.sin(yaw+a); best=SENSOR_RANGE
+            for r in rects:
+                h=hit(ox,oy,dx,dy,r)
+                if h is not None and h<best: best=h
+            dists.append(best)
+        speed,turn=controller(x,y,yaw,dists)
+        nx=x+speed*math.cos(yaw)*dt; ny=y+speed*math.sin(yaw)*dt
+        now=any(touches(nx,ny,r) for r in rects)
+        if now:
+            if not touching: col+=1
+        else: x,y=nx,ny
+        touching=now; yaw+=turn*dt; t+=dt; n+=1
+        if n%5==0: path.append((round(x,3),round(y,3),round(yaw,3)))
+        if math.dist((x,y),TARGET)<TARGET_RADIUS: reached=True; break
+    return json.dumps({"boxes":boxes,"path":path,"reached":reached,"time":round(t,1),"col":col})
+`;
+const DEFAULT = `def controller(x, y, yaw, dists):
+    """Return (forward_speed, turn_rate). Improve me!
+    dists = 7 distance readings (metres), left to right.
+    """
+    # 1) heading toward the target
+    to_goal = math.atan2(TARGET[1] - y, TARGET[0] - x)
+    err = math.atan2(math.sin(to_goal - yaw), math.cos(to_goal - yaw))
+    turn = 1.8 * err
+
+    # 2) push away from close obstacles
+    repel = 0.0
+    for a_deg, d in zip(SENSOR_ANGLES_DEG, dists):
+        closeness = max(0.0, (SENSOR_RANGE - d) / SENSOR_RANGE)
+        side = -math.copysign(1.0, a_deg) if a_deg != 0 else 1.0
+        repel += side * closeness ** 2 * (2.5 if abs(a_deg) <= 45 else 1.2)
+    turn += 3.0 * repel
+
+    # 3) slow down when something is in front
+    front = min(dists[2], dists[3], dists[4])
+    speed = MAX_SPEED * min(1.0, max(0.15, (front - 0.25) / 0.8))
+    if abs(err) > 1.2:
+        speed *= 0.3
+    return speed, max(-2.5, min(2.5, turn))
+`;
 const $ = id => document.getElementById(id);
-async function loadLog(){
-  try{
-    const r = await fetch('log.txt?'+Date.now());
-    if(!r.ok) throw 0;
-    const t = await r.text();
-    $('log').textContent = t;
-    $('log').scrollTop = $('log').scrollHeight;
-    const m = t.match(/Success rate: (\d+)\/(\d+)/);
-    if(m){ $('badge').textContent = 'Latest run: '+m[1]+' of '+m[2]+' worlds reached the target';
-           $('badge').className = 'badge'+(m[1]===m[2]?' ok':''); }
-  }catch(e){ $('log').textContent = 'No output yet. Commit a file on GitHub and wait for the run to finish.'; }
+const cv = $('cv'), g = cv.getContext('2d'), W = cv.width;
+let py, anim = 0;
+const px = (x, y) => [(x + 3) / 6 * W, W - (y + 3) / 6 * W];
+function term(s, cls) { const e = document.createElement('div'); if (cls) e.className = cls; e.textContent = s; $('term').appendChild(e); $('term').scrollTop = 1e9; }
+function scene(r, upto) {
+  g.clearRect(0, 0, W, W);
+  g.fillStyle = '#6cc070'; g.beginPath(); g.arc(...px(2.3, 2.3), .35 / 6 * W, 0, 7); g.fill();
+  g.fillStyle = '#d62828'; for (const [bx, by] of r.boxes) { const [a, b] = px(bx - .25, by + .25); g.fillRect(a, b, .5 / 6 * W, .5 / 6 * W); }
+  g.strokeStyle = '#1f4fe0'; g.lineWidth = 2; g.beginPath();
+  for (let i = 0; i <= upto; i++) { const [a, b] = px(r.path[i][0], r.path[i][1]); i ? g.lineTo(a, b) : g.moveTo(a, b); } g.stroke();
+  const p = r.path[upto], [a, b] = px(p[0], p[1]);
+  g.save(); g.translate(a, b); g.rotate(-p[2]); g.fillStyle = '#111'; g.beginPath(); g.moveTo(10, 0); g.lineTo(-7, 6); g.lineTo(-7, -6); g.fill(); g.restore();
 }
-function preview(f){
-  if(!f) return;
-  const rd = new FileReader();
-  rd.onload = () => { $('code').hidden = false;
-    $('code').textContent = '# '+f.name+' · '+rd.result.split('\n').length+' lines\n'+rd.result; };
-  rd.readAsText(f);
+function play(r) {
+  cancelAnimationFrame(anim); let i = 0;
+  (function f() { scene(r, i); if (i < r.path.length - 1) { i++; anim = requestAnimationFrame(f); } })();
 }
-$('file').onchange = e => preview(e.target.files[0]);
-const d = $('drop');
-d.ondragover = e => { e.preventDefault(); d.classList.add('over'); };
-d.ondragleave = () => d.classList.remove('over');
-d.ondrop = e => { e.preventDefault(); d.classList.remove('over'); preview(e.dataTransfer.files[0]); };
-$('reload').onclick = loadLog;
-loadLog();
+function load() { py.runPython($('code').value); }
+async function runOne() {
+  $('run').disabled = $('many').disabled = true;
+  try {
+    load(); const s = +$('seed').value;
+    term('$ run --seed ' + s);
+    await new Promise(r => setTimeout(r, 20));
+    const r = JSON.parse(py.runPython('run_one(' + s + ')'));
+    term('seed=' + s + '  reached=' + r.reached + '  time=' + r.time + 's  collisions=' + r.col, r.reached ? 'good' : 'err');
+    play(r);
+  } catch (e) { term(String(e.message || e).split('\n').slice(-6).join('\n'), 'err'); }
+  $('run').disabled = $('many').disabled = false;
+}
+async function runMany() {
+  $('run').disabled = $('many').disabled = true;
+  try {
+    load(); term('$ run --runs 20'); let ok = 0;
+    for (let s = 0; s < 20; s++) {
+      await new Promise(r => setTimeout(r));
+      const r = JSON.parse(py.runPython('run_one(' + s + ')')); ok += r.reached;
+      term('seed ' + String(s).padStart(2) + ': ' + (r.reached ? 'OK  ' : 'FAIL') + '  time=' + r.time + 's  collisions=' + r.col, r.reached ? '' : 'err');
+    }
+    term('Success rate: ' + ok + '/20', ok === 20 ? 'good' : 'err');
+  } catch (e) { term(String(e.message || e).split('\n').slice(-6).join('\n'), 'err'); }
+  $('run').disabled = $('many').disabled = false;
+}
+$('code').value = DEFAULT;
+$('code').addEventListener('keydown', e => {
+  if (e.key === 'Tab') { e.preventDefault(); const t = e.target, s = t.selectionStart; t.setRangeText('    ', s, t.selectionEnd, 'end'); }
+});
+$('reset').onclick = () => { $('code').value = DEFAULT; };
+$('run').onclick = runOne; $('many').onclick = runMany;
+(async () => {
+  try {
+    py = await loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/' });
+    py.runPython(PRE);
+    $('status').textContent = 'Python ready'; $('run').disabled = $('many').disabled = false;
+    runOne();
+  } catch (e) { $('status').textContent = 'Could not load Python: ' + e.message; }
+})();
 </script>
 </body>
 </html>
