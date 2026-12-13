@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>RoboGames practice lab</title>
-<meta name="description" content="Write a Python robot controller, run it in your browser and watch the robot drive.">
+<title>RoboGames practice lab · Made by Loki Lancer</title>
+<meta name="description" content="Write a Python robot controller, run it in your browser and watch the robot drive. Made by Loki Lancer.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🤖%3C/text%3E%3C/svg%3E">
 <style>
 :root{--bg:#0d0f14;--bar:#12151c;--card:#171a22;--ink:#eceef4;--mute:#97a0b1;--acc:#ffd400;--acc-ink:#ffd400;--on-acc:#14110a;--ok:#3ddc84;--bad:#ff6b6b;--line:#262b37;--code:#090b0f;--codeink:#e4e7ee;--termink:#bfe6c4;--arena:#e9e9ee;--shadow:0 8px 24px rgba(0,0,0,.35)}
-:root[data-theme=light]{--bg:#eef0f4;--bar:#fff;--card:#fff;--ink:#14171f;--mute:#5b6472;--acc:#ffd400;--acc-ink:#8a6a00;--on-acc:#14110a;--ok:#0d8a4b;--bad:#c62828;--line:#dde1e8;--code:#f7f8fb;--codeink:#1b1f2a;--termink:#14532d;--arena:#f4f4f6;--shadow:0 8px 24px rgba(20,23,31,.08)}
+:root[data-theme=light]{--bg:#eef0f4;--bar:#fff;--card:#fff;--ink:#14171f;--mute:#5b6472;--acc-ink:#8a6a00;--ok:#0d8a4b;--bad:#c62828;--line:#dde1e8;--code:#f7f8fb;--codeink:#1b1f2a;--termink:#14532d;--arena:#f4f4f6;--shadow:0 8px 24px rgba(20,23,31,.08)}
 @media(prefers-color-scheme:light){:root:not([data-theme]){--bg:#eef0f4;--bar:#fff;--card:#fff;--ink:#14171f;--mute:#5b6472;--acc-ink:#8a6a00;--ok:#0d8a4b;--bad:#c62828;--line:#dde1e8;--code:#f7f8fb;--codeink:#1b1f2a;--termink:#14532d;--arena:#f4f4f6;--shadow:0 8px 24px rgba(20,23,31,.08)}}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,Segoe UI,sans-serif;display:flex;flex-direction:column}
 header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:var(--bar);border-bottom:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:800;font-size:1.1rem;letter-spacing:.01em}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:800;font-size:1.1rem}
 .logo i{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--acc);color:var(--on-acc);font-style:normal}
 .logo small{color:var(--mute);font-weight:500;font-size:.75rem;display:block;margin-top:-2px}
 button,input,select,a.b{font:inherit;font-size:.88rem;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;text-decoration:none;cursor:pointer;transition:transform .08s,border-color .15s}
@@ -25,12 +25,13 @@ button:disabled{opacity:.5;cursor:wait}
 input{width:64px;cursor:text}
 label{color:var(--mute);font-size:.85rem}
 #status{color:var(--mute);font-size:.8rem;padding-left:4px}
+.by{color:var(--mute);font-size:.8rem}.by a{color:var(--acc-ink);font-weight:700;text-decoration:none}
 main{flex:1;display:grid;grid-template-columns:1.05fr 1fr;gap:14px;padding:14px 16px;min-height:0}
 .pane{background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:var(--shadow)}
 .pane h2{margin:0;padding:9px 14px;font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
 .pane h2 em{font-style:normal;background:var(--acc);color:var(--on-acc);border-radius:5px;padding:0 6px;font-weight:800}
-.pane h2 span{margin-left:auto;display:flex;gap:6px}
-.pane h2 button{padding:3px 9px;font-size:.75rem;text-transform:none;letter-spacing:0}
+.pane h2 span{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.pane h2 button,.pane h2 a.b{padding:3px 9px;font-size:.75rem;text-transform:none;letter-spacing:0}
 .ed{flex:1;display:flex;min-height:0;background:var(--code)}
 #ln{margin:0;padding:12px 8px 12px 12px;color:var(--mute);text-align:right;font:13px/1.55 Consolas,monospace;user-select:none;overflow:hidden;border-right:1px solid var(--line);opacity:.75}
 textarea{flex:1;width:100%;background:transparent;color:var(--codeink);border:0;padding:12px;font:13px/1.55 Consolas,monospace;resize:none;outline:0;tab-size:4;white-space:pre;overflow:auto}
@@ -54,19 +55,20 @@ footer a{color:var(--acc-ink)}
   <button class="go" id="run" disabled title="Ctrl+Enter">▶ Run</button>
   <button id="many" disabled>Test 20 worlds</button>
   <button id="theme" title="Switch light or dark theme">◐ Theme</button>
+  <span class="by">Made by <a href="https://github.com/lokilancer" target="_blank" rel="noopener">Loki Lancer</a></span>
   <span id="status">Loading Python (about 10 MB, first visit only)…</span>
 </header>
 <main>
-  <div class="pane"><h2><em>1</em>Code · controller.py<span><button id="copy">Copy</button><button id="reset">Reset</button><a class="b" style="padding:3px 9px;font-size:.75rem" href="https://github.com/lokilancer/robogames-practice/edit/main/robogames_practice.py" target="_blank" rel="noopener">GitHub</a></span></h2>
+  <div class="pane"><h2><em>1</em>Code · controller.py<span><button id="copy">Copy</button><button id="dlcode">⬇ .py</button><button id="reset">Reset</button><a class="b" href="https://github.com/lokilancer/robogames-practice/edit/main/robogames_practice.py" target="_blank" rel="noopener">GitHub</a></span></h2>
     <div class="ed"><pre id="ln">1</pre><textarea id="code" spellcheck="false" aria-label="Python controller code"></textarea></div></div>
   <div class="right">
-    <div class="pane"><h2><em>3</em>Demo<span><button id="replay">↻ Replay</button></span></h2>
+    <div class="pane"><h2><em>3</em>Demo<span><button id="replay">↻ Replay</button><button id="video">⬇ Video</button></span></h2>
       <div class="stats"><div class="stat"><small>Result</small><b id="s1">–</b></div><div class="stat"><small>Time</small><b id="s2">–</b></div><div class="stat"><small>Collisions</small><b id="s3">–</b></div><div class="stat"><small>Score</small><b id="s4" title="Practice score: 100 − time − 5 × collisions, 0 if the target is missed">–</b></div></div>
       <canvas id="cv" width="340" height="340"></canvas></div>
-    <div class="pane"><h2><em>2</em>Terminal<span><button id="clear">Clear</button></span></h2><pre id="term"><span class="dim">Press Run (or Ctrl+Enter) to start.</span></pre></div>
+    <div class="pane"><h2><em>2</em>Terminal<span><button id="tcopy">Copy output</button><button id="clear">Clear</button></span></h2><pre id="term"><span class="dim">Press Run (or Ctrl+Enter) to start.</span></pre></div>
   </div>
 </main>
-<footer>Browser version: a simplified copy of the practice world, not MuJoCo and not the official task. Your code is saved in this browser. The real MuJoCo run from GitHub: <a href="log.txt">log</a> · <a href="run.mp4">video</a> · <a href="run_result.png">path plot</a>.</footer>
+<footer>Browser version: a simplified copy of the practice world, not MuJoCo and not the official task. Your code is saved in this browser. The real MuJoCo run from GitHub: <a href="log.txt">log</a> · <a href="run.mp4">video</a> · <a href="run_result.png">path plot</a>.<br>Made by <a href="https://github.com/lokilancer" target="_blank" rel="noopener">Loki Lancer</a> · © 2026</footer>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 <script>
 const PRE = `
@@ -154,8 +156,10 @@ const px = (x, y) => [(x + 3) / 6 * W, W - (y + 3) / 6 * W];
 const css = n => getComputedStyle(root).getPropertyValue(n).trim();
 function term(s, cls) { const e = document.createElement('div'); if (cls) e.className = cls; e.textContent = s; $('term').appendChild(e); $('term').scrollTop = 1e9; }
 function lines() { const n = $('code').value.split('\n').length; $('ln').textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n'); }
+function save(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+function flash(btn, text) { const old = btn.textContent; btn.textContent = text; setTimeout(() => btn.textContent = old, 1500); }
 function scene(r, upto) {
-  g.clearRect(0, 0, W, W);
+  g.fillStyle = css('--arena'); g.fillRect(0, 0, W, W);
   g.fillStyle = 'rgba(46,170,80,.55)'; g.beginPath(); g.arc(...px(2.3, 2.3), .35 / 6 * W, 0, 7); g.fill();
   g.fillStyle = '#d62828'; for (const [bx, by] of r.boxes) { const [a, b] = px(bx - .25, by + .25); g.fillRect(a, b, .5 / 6 * W, .5 / 6 * W); }
   g.strokeStyle = '#2b5bff'; g.lineWidth = 2; g.beginPath();
@@ -165,7 +169,10 @@ function scene(r, upto) {
 }
 function play(r) {
   cancelAnimationFrame(anim); let i = 0; const sp = +$('speed').value;
-  (function f() { scene(r, Math.min(i, r.path.length - 1)); if (i < r.path.length - 1) { i += sp; anim = requestAnimationFrame(f); } })();
+  return new Promise(done => (function f() {
+    scene(r, Math.min(i, r.path.length - 1));
+    if (i < r.path.length - 1) { i += sp; anim = requestAnimationFrame(f); } else done();
+  })());
 }
 function stats(r) {
   const score = r.reached ? Math.max(0, Math.round(100 - r.time - 5 * r.col)) : 0;
@@ -180,7 +187,7 @@ async function runOne() {
   try {
     load(); const s = +$('seed').value; store.set('rg-seed', s);
     term('$ run --seed ' + s, 'dim'); await new Promise(r => setTimeout(r, 20));
-    const r = JSON.parse(py.runPython('run_one(' + s + ')')); last = r; stats(r);
+    const r = JSON.parse(py.runPython('run_one(' + s + ')')); r.seed = s; last = r; stats(r);
     term('seed=' + s + '  reached=' + r.reached + '  time=' + r.time + 's  collisions=' + r.col, r.reached ? 'good' : 'err');
     play(r);
   } catch (e) { fail(e); }
@@ -199,6 +206,21 @@ async function runMany() {
   } catch (e) { fail(e); }
   busy(false);
 }
+async function recordVideo() {
+  if (!last) return term('Run a world first, then download its video.', 'err');
+  if (!window.MediaRecorder || !cv.captureStream) return term('This browser can’t record video. Try Chrome, Edge or Brave.', 'err');
+  const b = $('video'); b.disabled = true; b.textContent = 'Recording…';
+  try {
+    const mime = MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '';
+    const rec = new MediaRecorder(cv.captureStream(30), mime ? { mimeType: mime } : undefined), parts = [];
+    rec.ondataavailable = e => e.data.size && parts.push(e.data);
+    const stopped = new Promise(res => rec.onstop = res);
+    rec.start(); await play(last); await new Promise(r => setTimeout(r, 600)); rec.stop(); await stopped;
+    save('robogames-demo-seed' + last.seed + '.webm', new Blob(parts, { type: 'video/webm' }));
+    term('Saved robogames-demo-seed' + last.seed + '.webm (plays in Chrome, Edge, Brave and VLC)', 'dim');
+  } catch (e) { fail(e); }
+  b.disabled = false; b.textContent = '⬇ Video';
+}
 $('code').value = store.get('rg-code') || DEFAULT; lines();
 $('seed').value = store.get('rg-seed') || 8;
 if (store.get('rg-theme')) root.dataset.theme = store.get('rg-theme');
@@ -208,13 +230,21 @@ $('code').addEventListener('keydown', e => {
   if (e.key === 'Tab') { e.preventDefault(); const t = e.target; t.setRangeText('    ', t.selectionStart, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input')); }
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !$('run').disabled) { e.preventDefault(); runOne(); }
 });
+async function copyText(text, btn, label) {
+  try { await navigator.clipboard.writeText(text); flash(btn, 'Copied ✓'); }
+  catch (e) { flash(btn, 'Select + Ctrl+C'); }
+}
 $('reset').onclick = () => { $('code').value = DEFAULT; lines(); store.set('rg-code', DEFAULT); };
-$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('code').value); $('copy').textContent = 'Copied ✓'; } catch (e) { $('copy').textContent = 'Press Ctrl+C'; $('code').select(); } setTimeout(() => $('copy').textContent = 'Copy', 1500); };
+$('copy').onclick = () => copyText($('code').value, $('copy'));
+$('tcopy').onclick = () => copyText($('term').innerText, $('tcopy'));
+$('dlcode').onclick = () => save('controller.py', new Blob([$('code').value], { type: 'text/x-python' }));
+$('video').onclick = recordVideo;
 $('clear').onclick = () => { $('term').textContent = ''; };
 $('replay').onclick = () => { if (last) play(last); };
 $('theme').onclick = () => {
   const dark = (root.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')) === 'dark';
   root.dataset.theme = dark ? 'light' : 'dark'; store.set('rg-theme', root.dataset.theme);
+  if (last) scene(last, last.path.length - 1);
 };
 $('run').onclick = runOne; $('many').onclick = runMany;
 (async () => {
