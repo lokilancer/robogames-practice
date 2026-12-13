@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+run_result.png
+run.gif
+results.txt
